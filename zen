@@ -45,7 +45,8 @@ def create(args):
     require(re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*){2,}", identifier),
             "Use a reverse-DNS bundle identifier.")
     require(identifier.lower() not in {"io.github.chanjeon-dev.alttabzen", "io.github.chanjeon-dev.barzen",
-                                       "dev.chanjeon.cmdvzen"}, "Do not reuse an existing app identity.")
+                                       "dev.chanjeon.cmdvzen", "com.thezensuite.alttabzen",
+                                       "com.thezensuite.barzen", "com.thezensuite.cmdvzen"}, "Do not reuse an existing app identity.")
     target = (args.output or Path(name)).expanduser().absolute()
     require(not target.exists() and not target.is_symlink(), f"Destination already exists: {target}")
     require(target.parent.is_dir(), "Create the destination's parent directory first.")
