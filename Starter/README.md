@@ -1,0 +1,38 @@
+<p align="center"><img src="Resources/AppIcon.png" width="108" alt="StarterZen icon"></p>
+<h1 align="center">StarterZen</h1>
+<p align="center">A menu bar counter for macOS.</p>
+<p align="center">macOS 14+ · English · MIT</p>
+
+<!-- zen-downloads -->
+
+## Use
+
+Left-click the menu bar icon to open the counter. **Add One** increments the count. **Reset** starts again. Press Escape to close the panel. Press ⌘, from the panel or right-click the icon and choose **Settings…**.
+
+**Actions** controls whether the count is visible. **System** contains launch at login and update settings. The starter needs no Accessibility permission. The counter resets on quit.
+
+## Build and test
+
+Use Xcode 15.4 or later. Run from the repository root.
+
+```sh
+swift test
+swift test -c release
+python3 -B Tests/test_release.py
+./build.sh
+```
+
+The ad hoc signed app and disk image are in `dist/`. This build has no Apple notarization. See the [device E2E guide](Tests/E2E.md). The unit tests use synthetic data and invisible test windows. The live smoke check opens the actual panel and settings.
+
+## Development
+
+Keep [ZenApp.json](ZenApp.json), `Info.plist` and the task tabs aligned. Follow the [ZenKit conventions](https://github.com/libreyn/zen-kit/blob/0.1.0/DESIGN.md). After resolving packages run `python3 -B .build/checkouts/zen-kit/Tools/verify_app.py` from a Git checkout. For intended visual changes, run `ZEN_RECORD_SNAPSHOTS=1 swift test --filter SettingsTests`, review the images and rerun `swift test`.
+
+## Release on Apple silicon
+
+1. Replace the starter feature. Edit `Resources/Icon.json`, regenerate assets with `swift .build/checkouts/zen-kit/Sources/ZenIcons/main.swift Resources` and set a unique symbol name in `ZenApp.json`.
+2. Verify your repository, origin and bundle ID. Run `swift build`. The SwiftPM artifact contains `bin/generate_keys`. Run it once with `--account io.github.libreyn.StarterZen` on the signing Mac. Keep the private key in Keychain. Put only the public value in `SUPublicEDKey` and add `updates` to the capabilities. Set `SUEnableAutomaticChecks` and `SUAutomaticallyUpdate` to true when desired. Keep the feed verification flags enabled.
+3. Commit on a feature branch containing the latest remote main. Keep the download marker above until the first release. Rehearse locally with `./release.py minor`. The first minor release advances 0.0.0 to 0.1.0.
+4. When approved, run `./release.py minor --publish --notes /path/to/notes.md` with English notes. The script verifies the signed candidate, waits for CI, checks the draft, advances main, publishes and verifies public assets. Use `./release.py --publish --resume DIR` to retry a prepared candidate.
+
+Publication requires a clean checkout, GitHub CLI access, a matching signing key and an Apple silicon Mac. Sparkle signatures and Apple notarization are separate.

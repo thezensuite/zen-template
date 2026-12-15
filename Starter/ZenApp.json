@@ -1,0 +1,11 @@
+{
+  "product": "StarterZen",
+  "repository": "libreyn/starter-zen",
+  "bundleID": "io.github.libreyn.StarterZen",
+  "primaryTab": "Actions",
+  "secondaryTab": null,
+  "symbol": "starter",
+  "minimumSystem": "14.0",
+  "capabilities": ["login"],
+  "shortcut": null
+}

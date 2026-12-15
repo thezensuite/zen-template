@@ -1,0 +1,20 @@
+name: macOS
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check package and design conventions
+        run: |
+          swift package resolve
+          git diff --exit-code -- Package.resolved
+          python3 -B .build/checkouts/zen-kit/Tools/verify_app.py
+      - run: python3 -B Tests/test_release.py
+      - run: swift test
+      - run: swift test -c release
+      - run: ./build.sh

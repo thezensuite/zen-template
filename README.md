@@ -1,2 +1,43 @@
-# zen-template
-Create a native macOS menu bar utility with ZenKit, tests and a release workflow.
+# Zen Template
+
+Start a native macOS utility with [ZenKit](https://github.com/libreyn/zen-kit). Generation works offline. Building requires Xcode 15.4 or later and network access for the first Swift package resolution.
+
+```sh
+git clone https://github.com/libreyn/zen-template.git
+./zen-template/zen create SnapZen
+cd SnapZen
+swift test
+./build.sh
+```
+
+Add the checkout to your PATH to use `zen create SnapZen`.
+
+| Option | Purpose |
+| --- | --- |
+| `--owner my-org` | GitHub owner for URLs and the default bundle ID |
+| `--bundle-id com.example.SnapZen` | Explicit reverse-DNS identity |
+| `--tab Capture` | Name of the first settings tab |
+| `--output /path/to/SnapZen` | New destination directory |
+
+The command creates a local directory. It never installs apps, changes login items, provisions keys or creates repositories. Existing destinations are refused. Check product and repository name availability before publishing.
+
+## Included
+
+- An AppKit menu bar coordinator, SwiftUI panel, task-first settings, System, shared footer and keyboard commands.
+- A counter with observable state, a pure model and screen placement logic to replace with your own feature.
+- A vector recipe, a 1024 px app icon and menu bar template images. Create a distinct mark before releasing.
+- A pinned package, unit tests, offscreen reference images, an English E2E guide and a macOS workflow.
+- A local build, signing and release path. Updates remain disabled until the app has its own Sparkle key. See the [generated release instructions](Starter/README.md).
+
+Follow the [design conventions](https://github.com/libreyn/zen-kit/blob/0.1.0/DESIGN.md). Use the template once and update ZenKit in consuming apps to roll out future changes.
+
+## Verify a template change
+
+```sh
+python3 -B Tests/test_generator.py
+./Tests/verify.sh
+```
+
+The verification script generates a disposable fourth app, checks its package resolution, runs unit and visual tests and verifies an ad hoc signed DMG. Pass `--smoke` on an isolated graphical runner to also open its panel and settings. This changes desktop focus.
+
+[MIT license](LICENSE).
