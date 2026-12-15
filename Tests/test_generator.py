@@ -27,10 +27,12 @@ class GeneratorTests(unittest.TestCase):
         app = self.directory / "SnapZen"
         spec = json.loads((app / "ZenApp.json").read_text())
         info = plistlib.loads((app / "Info.plist").read_bytes())
-        self.assertEqual(spec["repository"], "libreyn/snap-zen")
+        self.assertEqual(spec["repository"], "thezensuite/snap-zen")
         self.assertEqual(info["CFBundleName"], "SnapZen")
-        self.assertEqual(info["CFBundleIdentifier"], "io.github.libreyn.SnapZen")
+        self.assertEqual(info["CFBundleIdentifier"], "com.thezensuite.SnapZen")
         self.assertEqual(info["CFBundleIdentifier"], spec["bundleID"])
+        self.assertEqual(info["SUFeedURL"], "https://github.com/thezensuite/snap-zen/releases/latest/download/appcast.xml")
+        self.assertIn("--account com.thezensuite.SnapZen", (app / "README.md").read_text())
         self.assertFalse(info["SUPublicEDKey"])
         self.assertFalse(info["SUEnableAutomaticChecks"])
         self.assertFalse(info["SUAutomaticallyUpdate"])
@@ -40,6 +42,8 @@ class GeneratorTests(unittest.TestCase):
         self.assertFalse((app / ".build").exists())
         self.assertTrue((app / ".github/workflows/build.yml").is_file())
         lock = json.loads((app / "Package.resolved").read_text())
+        kit = next(pin for pin in lock["pins"] if pin["identity"] == "zen-kit")
+        self.assertEqual(kit["location"], "https://github.com/thezensuite/zen-kit.git")
         self.assertEqual(lock["originHash"], hashlib.sha256((app / "Package.swift").read_bytes()).hexdigest())
         for entry in ("build.sh", "release.py", "sign-release.sh", "Tests/Live/smoke.sh"):
             self.assertTrue(os.access(app / entry, os.X_OK), entry)
@@ -58,6 +62,14 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("sw_vers -productVersion", workflow)
         self.assertIn("ZEN_SNAPSHOT_OUTPUT", workflow)
         self.assertIn("ZenCompatibility", (app / "Tests/SettingsTests/SettingsTests.swift").read_text())
+
+    def test_owner_namespace(self):
+        for owner, prefix in [("TheZenSuite", "com.thezensuite"), ("Other-Org", "io.github.other-org")]:
+            self.invoke("SnapZen", "--owner", owner, "--output", owner)
+            app = self.directory / owner
+            spec = json.loads((app / "ZenApp.json").read_text())
+            self.assertEqual(spec["bundleID"], prefix + ".SnapZen")
+            self.assertEqual(spec["repository"], owner + "/snap-zen")
 
     def test_custom_project(self):
         self.invoke("CmdKZen", "--owner", "example-org", "--bundle-id", "org.example.cmdk",

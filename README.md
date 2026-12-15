@@ -1,16 +1,16 @@
 # Zen Template
 
-Start a native macOS utility with [ZenKit](https://github.com/libreyn/zen-kit). Generation works offline. Building requires Xcode 15.4 or later and network access for the first Swift package resolution.
+Start a native macOS utility with [ZenKit](https://github.com/thezensuite/zen-kit). Generation works offline. Building requires Xcode 15.4 or later and network access for the first Swift package resolution.
 
 ```sh
-git clone https://github.com/libreyn/zen-template.git
+git clone https://github.com/thezensuite/zen-template.git
 ./zen-template/zen create SnapZen
 cd SnapZen
 swift test
 ./build.sh
 ```
 
-Add the checkout to your PATH to use `zen create SnapZen`.
+Add the checkout to your PATH to use `zen create SnapZen`. By default this generates `thezensuite/snap-zen` with bundle ID `com.thezensuite.SnapZen`. Other owners default to `io.github.<lowercase-owner>.<Product>`. Keep the original bundle ID and signing account for any shipped app.
 
 | Option | Purpose |
 | --- | --- |
@@ -30,7 +30,7 @@ The command creates a local directory. It never installs apps, changes login ite
 - ZenCompatibility with injected OS policy tests and per-major snapshot directories.
 - A local build, signing and release path. Updates remain disabled until the app has its own Sparkle key. See the [generated release instructions](Starter/README.md).
 
-Follow the [design conventions](https://github.com/libreyn/zen-kit/blob/0.2.0/DESIGN.md). Use the template once and update ZenKit in consuming apps to roll out future changes.
+Follow the [design conventions](https://github.com/thezensuite/zen-kit/blob/0.2.0/DESIGN.md). Use the template once and update ZenKit in consuming apps to roll out future changes.
 
 ## Verify a template change
 

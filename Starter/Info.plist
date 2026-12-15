@@ -9,7 +9,7 @@
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.libreyn.StarterZen</string>
+	<string>com.thezensuite.StarterZen</string>
 	<key>CFBundleName</key>
 	<string>StarterZen</string>
 	<key>CFBundlePackageType</key>
@@ -31,7 +31,7 @@
 	<key>SUEnableSystemProfiling</key>
 	<false/>
 	<key>SUFeedURL</key>
-	<string>https://github.com/libreyn/starter-zen/releases/latest/download/appcast.xml</string>
+	<string>https://github.com/thezensuite/starter-zen/releases/latest/download/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string></string>
 	<key>SURequireFeedBundleIdentifier</key>

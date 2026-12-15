@@ -26,7 +26,7 @@ jobs:
         run: |
           swift package resolve
           git diff --exit-code -- Package.resolved
-          python3 -B .build/checkouts/zen-kit/Tools/verify_app.py
+          python3 -B Tests/verify_app.py
       - run: python3 -B Tests/test_release.py
       - run: swift test
       - run: swift test -c release

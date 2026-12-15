@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 
 
 APP = "StarterZen"
-REPO = "libreyn/starter-zen"
+REPO = "thezensuite/starter-zen"
 UNIVERSAL = False
 ROOT = Path(__file__).resolve().parent
 BASE = f"https://github.com/{REPO}"

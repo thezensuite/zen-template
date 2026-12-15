@@ -1,7 +1,7 @@
 {
   "product": "StarterZen",
-  "repository": "libreyn/starter-zen",
-  "bundleID": "io.github.libreyn.StarterZen",
+  "repository": "thezensuite/starter-zen",
+  "bundleID": "com.thezensuite.StarterZen",
   "primaryTab": "Actions",
   "secondaryTab": null,
   "symbol": "starter",

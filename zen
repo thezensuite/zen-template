@@ -40,7 +40,8 @@ def create(args):
             and args.tab.lower() not in ("system", "general"),
             "Use a short English task label for the first tab.")
     slug = re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower()
-    identifier = args.bundle_id or f"io.github.{args.owner.lower()}.{name}"
+    namespace = "com.thezensuite" if args.owner.lower() == "thezensuite" else f"io.github.{args.owner.lower()}"
+    identifier = args.bundle_id or f"{namespace}.{name}"
     require(re.fullmatch(r"[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*){2,}", identifier),
             "Use a reverse-DNS bundle identifier.")
     require(identifier.lower() not in {"io.github.chanjeon-dev.alttabzen", "io.github.chanjeon-dev.barzen",
@@ -50,8 +51,8 @@ def create(args):
     require(target.parent.is_dir(), "Create the destination's parent directory first.")
     require(STARTER not in target.resolve().parents, "Generate the project outside the starter directory.")
     replacements = {
-        "io.github.libreyn.StarterZen": identifier,
-        "libreyn/starter-zen": f"{args.owner}/{slug}",
+        "com.thezensuite.StarterZen": identifier,
+        "thezensuite/starter-zen": f"{args.owner}/{slug}",
         "StarterZen": name,
         "starter-zen": slug,
         '"Actions"': f'"{args.tab}"',
@@ -96,7 +97,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     command = commands.add_parser("create", help="Create a new utility")
     command.add_argument("name", help="Product name, for example SnapZen")
-    command.add_argument("--owner", default="libreyn", help="GitHub owner for URLs and the default bundle ID")
+    command.add_argument("--owner", default="thezensuite", help="GitHub owner for URLs and the default bundle ID")
     command.add_argument("--bundle-id", help="Override the default reverse-DNS ID")
     command.add_argument("--tab", default="Actions", help="Name of the primary task")
     command.add_argument("--output", type=Path, help="New directory, defaults to the product name")
