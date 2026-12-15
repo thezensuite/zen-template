@@ -26,10 +26,11 @@ The command creates a local directory. It never installs apps, changes login ite
 - An AppKit menu bar coordinator, SwiftUI panel, task-first settings, System, shared footer and keyboard commands.
 - A counter with observable state, a pure model and screen placement logic to replace with your own feature.
 - A vector recipe, a 1024 px app icon and menu bar template images. Create a distinct mark before releasing.
-- A pinned package, unit tests, offscreen reference images, an English E2E guide and a macOS workflow.
+- A pinned package, unit tests, offscreen reference images, an English E2E guide and a macOS 15, 26 and 27 CI matrix.
+- ZenCompatibility with injected OS policy tests and per-major snapshot directories.
 - A local build, signing and release path. Updates remain disabled until the app has its own Sparkle key. See the [generated release instructions](Starter/README.md).
 
-Follow the [design conventions](https://github.com/libreyn/zen-kit/blob/0.1.0/DESIGN.md). Use the template once and update ZenKit in consuming apps to roll out future changes.
+Follow the [design conventions](https://github.com/libreyn/zen-kit/blob/0.2.0/DESIGN.md). Use the template once and update ZenKit in consuming apps to roll out future changes.
 
 ## Verify a template change
 

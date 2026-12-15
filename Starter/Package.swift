@@ -5,7 +5,7 @@ let package = Package(
     name: "StarterZen",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(url: "https://github.com/libreyn/zen-kit.git", exact: "0.1.0")
+        .package(url: "https://github.com/libreyn/zen-kit.git", exact: "0.2.0")
     ],
     targets: [
         .target(name: "Core", path: "Sources/Core"),
@@ -13,6 +13,7 @@ let package = Package(
             name: "App",
             dependencies: [
                 "Core",
+                .product(name: "ZenCompatibility", package: "zen-kit"),
                 .product(name: "ZenSystem", package: "zen-kit"),
                 .product(name: "ZenUI", package: "zen-kit")
             ],
@@ -22,6 +23,7 @@ let package = Package(
         .testTarget(name: "CoreTests", dependencies: ["Core"], path: "Tests/CoreTests"),
         .testTarget(name: "SettingsTests", dependencies: [
             "App",
+            .product(name: "ZenCompatibility", package: "zen-kit"),
             .product(name: "ZenSnapshots", package: "zen-kit"),
             .product(name: "ZenSystem", package: "zen-kit"),
             .product(name: "ZenUI", package: "zen-kit")

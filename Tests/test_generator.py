@@ -48,6 +48,17 @@ class GeneratorTests(unittest.TestCase):
                 self.assertNotIn("StarterZen", file.read_text(), file)
                 self.assertNotIn("starter-zen", file.read_text(), file)
 
+    def test_compatibility_and_ci(self):
+        self.invoke("SnapZen")
+        app = self.directory / "SnapZen"
+        self.assertIn('name: "ZenCompatibility"', (app / "Package.swift").read_text())
+        workflow = (app / ".github/workflows/build.yml").read_text()
+        for host in ("macos-15", "macos-26", "xcode-27"):
+            self.assertIn(host, workflow)
+        self.assertIn("sw_vers -productVersion", workflow)
+        self.assertIn("ZEN_SNAPSHOT_OUTPUT", workflow)
+        self.assertIn("ZenCompatibility", (app / "Tests/SettingsTests/SettingsTests.swift").read_text())
+
     def test_custom_project(self):
         self.invoke("CmdKZen", "--owner", "example-org", "--bundle-id", "org.example.cmdk",
                     "--tab", "Commands", "--output", "New App")

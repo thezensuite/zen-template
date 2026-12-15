@@ -1,3 +1,4 @@
+import ZenCompatibility
 import SwiftUI
 import XCTest
 import ZenSystem
@@ -6,6 +7,13 @@ import ZenSnapshots
 @testable import App
 
 final class SettingsTests: XCTestCase {
+    func testPrimaryActionWorksWithoutAccessibility() {
+        for major in [14, 15, 26, 27, 28] {
+            XCTAssertEqual(ZenCapability.evaluate(on: ZenOSVersion(major), requiresAccessibility: false,
+                                                  trusted: false), .available)
+        }
+    }
+
     @MainActor func testSettingsInBothAppearances() throws {
         let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().appendingPathComponent("References")

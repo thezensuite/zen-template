@@ -22,7 +22,7 @@ test -f "$app/Contents/Resources/AppIcon.icns"
 test -f "$app/Contents/Resources/MenuBarTemplate@2x.png"
 test -x "$app/Contents/Frameworks/Sparkle.framework/Sparkle"
 test "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" = io.github.libreyn.SnapZen
-(cd dist && shasum -a 256 -c *.sha256)
+(cd dist && LC_ALL=C shasum -a 256 -c *.sha256)
 hdiutil verify -quiet dist/*.dmg
 if [[ $# -gt 0 && "$1" == --smoke ]]; then
     python3 -c 'import subprocess; subprocess.run(["./Tests/Live/smoke.sh"], check=True, timeout=40)'

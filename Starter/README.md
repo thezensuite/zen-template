@@ -24,9 +24,13 @@ python3 -B Tests/test_release.py
 
 The ad hoc signed app and disk image are in `dist/`. This build has no Apple notarization. See the [device E2E guide](Tests/E2E.md). The unit tests use synthetic data and invisible test windows. The live smoke check opens the actual panel and settings.
 
+## macOS compatibility
+
+Use ZenCompatibility for OS facts and read-only Accessibility checks. The sample counter works without permissions. Keep feature policies and fallback behavior in the app. Test permission loss and an unrecognized OS before enabling sensitive actions. The CI matrix checks macOS 15, 26 and 27. Use Tests/References on 15 and Tests/References/macos-N on other majors. Review synthetic renders before accepting new references. Replace the starter fixtures and exercise actual interactions separately.
+
 ## Development
 
-Keep [ZenApp.json](ZenApp.json), `Info.plist` and the task tabs aligned. Follow the [ZenKit conventions](https://github.com/libreyn/zen-kit/blob/0.1.0/DESIGN.md). After resolving packages run `python3 -B .build/checkouts/zen-kit/Tools/verify_app.py` from a Git checkout. For intended visual changes, run `ZEN_RECORD_SNAPSHOTS=1 swift test --filter SettingsTests`, review the images and rerun `swift test`.
+Keep [ZenApp.json](ZenApp.json), `Info.plist` and the task tabs aligned. Follow the [ZenKit conventions](https://github.com/libreyn/zen-kit/blob/0.2.0/DESIGN.md). After resolving packages run `python3 -B .build/checkouts/zen-kit/Tools/verify_app.py` from a Git checkout. For intended visual changes, run `ZEN_RECORD_SNAPSHOTS=1 swift test --filter SettingsTests`, review the images and rerun `swift test`.
 
 ## Release on Apple silicon
 

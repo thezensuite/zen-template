@@ -1,5 +1,11 @@
 # StarterZen device E2E
 
+## Compatibility evidence
+
+Record the output of `sw_vers`, hardware architecture, app build and whether this is a virtual or physical Mac. Keep CI, synthetic policy checks and device results separate. Do not change permissions without authorization.
+
+Run the starter on each supported system with no Accessibility grant. It must open and reset the counter without permission prompts. Replace this expectation with the feature policy when adding OS-specific actions.
+
 ## 1. Choose a scope
 
 Run Smoke for the primary interaction, Full for all cases or one ID with its setup and cleanup. Record macOS version, architecture, running bundle path, version and build. Leave the user's installed apps, permissions and login preferences unchanged.
