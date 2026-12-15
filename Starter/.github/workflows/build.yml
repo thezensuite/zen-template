@@ -22,6 +22,11 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Require reviewed settings references
+        run: |
+          if [ "${{ matrix.major }}" != 15 ]; then
+            test -d "Tests/References/macos-${{ matrix.major }}"
+          fi
       - name: Check package and design conventions
         run: |
           swift package resolve
