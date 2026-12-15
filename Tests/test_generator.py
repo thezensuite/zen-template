@@ -59,6 +59,18 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("ZEN_SNAPSHOT_OUTPUT", workflow)
         self.assertIn("ZenCompatibility", (app / "Tests/SettingsTests/SettingsTests.swift").read_text())
 
+    def test_generated_settings_references_match_each_os(self):
+        self.invoke("SnapZen")
+        refs = Path("Tests/References")
+        expected = {f"{tab}-{theme}.png" for tab in ("primary", "system") for theme in ("light", "dark")}
+        for suffix in ("", "macos-26", "macos-27"):
+            with self.subTest(folder=suffix or "macos-15"):
+                generated = self.directory / "SnapZen" / refs / suffix
+                self.assertEqual({p.name for p in generated.glob("*.png")}, expected)
+                for name in expected:
+                    original = ROOT / "Starter" / refs / suffix / name
+                    self.assertEqual((generated / name).read_bytes(), original.read_bytes(), name)
+
     def test_custom_project(self):
         self.invoke("CmdKZen", "--owner", "example-org", "--bundle-id", "org.example.cmdk",
                     "--tab", "Commands", "--output", "New App")
