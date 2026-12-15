@@ -1,29 +1,38 @@
+import ZenModule
 import SwiftUI
 import ZenUI
 import ZenSystem
 
 @MainActor
-final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    let model = Model(defaults: .standard)
-    let services = ZenServices()
-    let panel = ZenPanel()
-    private let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+final class Controller: NSObject, ZenSession, NSWindowDelegate {
+    private let model: Model
+    private let context: ZenModuleContext
+    private let panel = ZenPanel()
+    private var status: NSStatusItem?
     private var window: NSWindow?
     private var monitor: Any?
     private let product = "StarterZen"
 
-    func applicationDidFinishLaunching(_ notification: Notification) {
-        services.start()
+    init(context: ZenModuleContext) {
+        self.context = context
+        model = Model(defaults: context.defaults)
+    }
+
+    func start() {
         panel.delegate = self
-        ZenStatusMenu.configure(status, product: product, fallback: "rectangle.split.2x1",
-                                target: self, action: #selector(clicked))
+        if context.standalone {
+            let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+            status = item
+            ZenStatusMenu.configure(item, product: product, fallback: "rectangle.split.2x1",
+                                    target: self, action: #selector(clicked))
+        }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self, self.panel.isKeyWindow else { return event }
             if event.keyCode == 53 { self.dismiss(); return nil }
             if ZenStatusMenu.isSettingsShortcut(event) { self.settings(); return nil }
             return event
         }
-        if CommandLine.arguments.contains("--smoke") {
+        if context.standalone && CommandLine.arguments.contains("--smoke") {
             // Run only on a dedicated test desktop.
             DispatchQueue.main.async {
                 self.present()
@@ -36,7 +45,26 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    func stop() async {
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
+        dismiss()
+        panel.delegate = nil
+        panel.contentView = nil
+        window?.close()
+        window = nil
+        if let status { NSStatusBar.system.removeStatusItem(status) }
+        status = nil
+    }
+
+    func presentFeature() { present() }
+
+    func settingsView() -> AnyView {
+        context.settings(ProductSettings(model: model, services: context.services))
+    }
+
     @objc func clicked() {
+        guard let status else { return }
         if ZenStatusMenu.isSecondaryClick(NSApp.currentEvent) {
             dismiss()
             let menu = NSMenu()
@@ -50,19 +78,19 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func present() {
-        guard let anchor = status.button?.window,
-              let screen = anchor.screen ?? NSScreen.main else { return }
+        let anchor = status?.button?.window
+        guard let screen = anchor?.screen ?? NSScreen.main else { return }
         let host = NSHostingView(rootView: PrimaryPanel(model: model, settings: { [weak self] in self?.settings() }))
         panel.contentView = host
-        panel.setFrame(Placement.panel(host.fittingSize, anchor: anchor.frame.midX,
+        panel.setFrame(Placement.panel(host.fittingSize, anchor: anchor?.frame.midX ?? screen.visibleFrame.midX,
                                        area: screen.visibleFrame), display: true)
         panel.makeKeyAndOrderFront(nil)
-        status.button?.highlight(true)
+        status?.button?.highlight(true)
     }
 
     private func dismiss() {
         panel.orderOut(nil)
-        status.button?.highlight(false)
+        status?.button?.highlight(false)
     }
 
     func windowDidResignKey(_ notification: Notification) {
@@ -71,17 +99,10 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     @objc func settings() {
         dismiss()
+        if let request = context.requestSettings { request(); return }
         window?.close()
-        let next = ZenSettingsWindow.make(product: product) { ProductSettings(model: model, services: services) }
+        let next = ZenSettingsWindow.make(product: product) { settingsView() }
         window = next
         ZenSettingsWindow.show(next)
     }
-}
-
-MainActor.assumeIsolated {
-    let app = NSApplication.shared
-    let controller = Controller()
-    app.setActivationPolicy(.accessory)
-    app.delegate = controller
-    withExtendedLifetime(controller) { app.run() }
 }

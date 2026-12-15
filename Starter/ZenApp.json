@@ -1,5 +1,6 @@
 {
   "product": "StarterZen",
+  "module": "StarterZenModule",
   "repository": "thezensuite/starter-zen",
   "bundleID": "com.thezensuite.StarterZen",
   "primaryTab": "Actions",

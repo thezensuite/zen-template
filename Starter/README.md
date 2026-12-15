@@ -40,3 +40,12 @@ Keep [ZenApp.json](ZenApp.json), `Info.plist` and the task tabs aligned. Follow 
 4. When approved, run `./release.py minor --publish --notes /path/to/notes.md` with English notes. The script verifies the signed candidate, waits for CI, checks the draft, advances main, publishes and verifies public assets. Use `./release.py --publish --resume DIR` to retry a prepared candidate.
 
 Publication requires a clean checkout, GitHub CLI access, a matching signing key and an Apple silicon Mac. Sparkle signatures and Apple notarization are separate.
+
+## Standalone app and library
+
+The StarterZen executable and an embedding host use the same StarterZenModule library product.
+Import StarterZenModule and ZenModule, then register StarterZenModule() with ZenModuleHost.
+Registration is inert. Start shared services once in the host, enable the module explicitly,
+and await disable or shutdown before discarding it. Embedded settings use an isolated domain.
+The standalone launcher retains the existing app identity, updater and settings.
+Use the full ZenKit revision in Package.swift across all feature dependencies until the module API is tagged.

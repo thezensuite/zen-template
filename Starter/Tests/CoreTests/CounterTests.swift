@@ -1,5 +1,5 @@
 import XCTest
-import Core
+import StarterZenCore
 
 final class CounterTests: XCTestCase {
     func testIncrementAndReset() {

@@ -4,7 +4,7 @@ import XCTest
 import ZenSystem
 import ZenUI
 import ZenSnapshots
-@testable import App
+@testable import StarterZenModule
 
 final class SettingsTests: XCTestCase {
     func testPrimaryActionWorksWithoutAccessibility() {

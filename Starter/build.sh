@@ -9,7 +9,7 @@ app="$stage/image/$name.app"
 mkdir -p "$app/Contents/"{MacOS,Resources} "$stage/AppIcon.iconset" dist
 cp Info.plist "$app/Contents"
 swift build -c release
-cp "$(swift build -c release --show-bin-path)/App" "$app/Contents/MacOS/$name"
+cp "$(swift build -c release --show-bin-path)/$name" "$app/Contents/MacOS/$name"
 sparkle=$(find .build/artifacts -type d -name Sparkle.xcframework -print -quit)
 test -n "$sparkle"
 mkdir -p "$app/Contents/Frameworks"

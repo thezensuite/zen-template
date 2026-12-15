@@ -1,5 +1,5 @@
 import SwiftUI
-import Core
+import StarterZenCore
 import ZenSystem
 import ZenUI
 

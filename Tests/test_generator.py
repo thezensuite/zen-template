@@ -22,11 +22,24 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, result.stderr)
         return result
 
+    def check_module(self, app, spec):
+        product = spec["product"]
+        module = product + "Module"
+        self.assertEqual(spec["module"], module)
+        manifest = (app / "Package.swift").read_text()
+        self.assertIn(f'.library(name: "{module}", targets: ["{module}"])', manifest)
+        self.assertIn(f'name: "{product}Core"', manifest)
+        self.assertIn(f"ZenApplication.run({module}())", (app / "Sources/Launcher/main.swift").read_text())
+        descriptor = (app / "Sources/App/Module.swift").read_text()
+        self.assertIn(f"public struct {module}: ZenModule", descriptor)
+        self.assertIn(f'public let id = "{spec["bundleID"]}"', descriptor)
+
     def test_identity_and_lock(self):
         self.invoke("SnapZen")
         app = self.directory / "SnapZen"
         spec = json.loads((app / "ZenApp.json").read_text())
         info = plistlib.loads((app / "Info.plist").read_bytes())
+        self.check_module(app, spec)
         self.assertEqual(spec["repository"], "thezensuite/snap-zen")
         self.assertEqual(info["CFBundleName"], "SnapZen")
         self.assertEqual(info["CFBundleIdentifier"], "com.thezensuite.SnapZen")
@@ -69,6 +82,7 @@ class GeneratorTests(unittest.TestCase):
             app = self.directory / owner
             spec = json.loads((app / "ZenApp.json").read_text())
             self.assertEqual(spec["bundleID"], prefix + ".SnapZen")
+            self.check_module(app, spec)
             self.assertEqual(spec["repository"], owner + "/snap-zen")
 
     def test_generated_settings_references_match_each_os(self):
@@ -89,6 +103,7 @@ class GeneratorTests(unittest.TestCase):
         app = self.directory / "New App"
         spec = json.loads((app / "ZenApp.json").read_text())
         info = plistlib.loads((app / "Info.plist").read_bytes())
+        self.check_module(app, spec)
         self.assertEqual(spec["repository"], "example-org/cmd-k-zen")
         self.assertEqual(info["CFBundleIdentifier"], "org.example.cmdk")
         self.assertIn("/example-org/cmd-k-zen/", info["SUFeedURL"])

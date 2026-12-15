@@ -42,3 +42,7 @@ python3 -B Tests/test_generator.py
 The verification script generates a disposable fourth app, checks its package resolution, runs unit and visual tests and verifies an ad hoc signed DMG. Pass `--smoke` on an isolated graphical runner to also open its panel and settings. This changes desktop focus.
 
 [MIT license](LICENSE).
+
+## Module-ready apps
+
+Creating SnapZen also generates a SnapZenModule Swift library and a SnapZenCore target. The command-line entry point lives in Sources/Launcher. Keep the feature and session under Sources/App. Register SnapZenModule() in a suite host using the same ZenKit revision. Keep module names unique and leave host services, app termination and updates to the host. See the generated ModuleTests for registration checks.
