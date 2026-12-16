@@ -34,15 +34,19 @@ final class Controller: NSObject, ZenSession, NSWindowDelegate {
         }
         if context.standalone && CommandLine.arguments.contains("--smoke") {
             // Run only on a dedicated test desktop.
-            DispatchQueue.main.async {
-                self.present()
-                precondition(self.panel.isVisible)
-                self.settings()
-                precondition(!self.panel.isVisible && self.window?.isVisible == true)
-                self.window?.close()
-                NSApp.terminate(nil)
-            }
+            // Let AppKit enter termination outside a main-queue callback so
+            // the delegate's async shutdown can drain on the main actor.
+            perform(#selector(smokeTest), with: nil, afterDelay: 0)
         }
+    }
+
+    @objc private func smokeTest() {
+        present()
+        precondition(panel.isVisible)
+        settings()
+        precondition(!panel.isVisible && window?.isVisible == true)
+        window?.close()
+        NSApp.terminate(nil)
     }
 
     func stop() async {
