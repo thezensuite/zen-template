@@ -30,7 +30,9 @@ The command creates a local directory. It never installs apps, changes login ite
 - ZenCompatibility with injected OS policy tests and per-major snapshot directories.
 - A local build, signing and release path. Updates remain disabled until the app has its own Sparkle key. See the [generated release instructions](Starter/README.md).
 
-Follow the [design conventions](https://github.com/thezensuite/zen-kit/blob/0.2.0/DESIGN.md). Use the template once and update ZenKit in consuming apps to roll out future changes.
+New apps run the pinned [shared checks](https://github.com/thezensuite/zen-workflows) on pull requests or manual runs. Merging does not publish. Check the runner architecture and target OS before changing the build. Review ZenKit updates in separate dependency PRs, including the starter lockfile. Provision a new product identity, independent signing keys, a protected main branch, release environment and initial verified release before enabling signed promotion.
+
+Follow the [design conventions](https://github.com/thezensuite/zen-kit/blob/ecd4b0d5fe8db76eda55b4eb88c61ca8e301ee9b/DESIGN.md). Use the template once and update ZenKit in consuming apps to roll out future changes.
 
 ## Verify a template change
 

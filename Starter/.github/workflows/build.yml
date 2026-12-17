@@ -1,5 +1,8 @@
 name: macOS
-on: [push, pull_request, workflow_dispatch]
+on: [pull_request, workflow_dispatch]
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
@@ -12,33 +15,18 @@ jobs:
           - { runner: macos-26, major: 26 }
           - { runner: xcode-27, major: 27 }
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
     steps:
-      - name: Verify host OS and report toolchain
-        run: |
-          sw_vers
-          swift --version
-          test "$(sw_vers -productVersion | cut -d. -f1)" = "${{ matrix.major }}"
-          echo "ZEN_SNAPSHOT_OUTPUT=$RUNNER_TEMP/ZenSnapshots" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Require reviewed settings references
-        run: |
-          if [ "${{ matrix.major }}" != 15 ]; then
-            test -d "Tests/References/macos-${{ matrix.major }}"
-          fi
-      - name: Check package and design conventions
-        run: |
-          swift package resolve
-          git diff --exit-code -- Package.resolved
-          python3 -B Tests/verify_app.py
-      - run: python3 -B Tests/test_release.py
-      - run: swift test
-      - run: swift test -c release
-      - run: ./build.sh
+      - uses: thezensuite/zen-workflows/app-ci@ea183f6c0b8427d3a5458c6e08ca6f9918f56d07
+        with:
+          major: ${{ matrix.major }}
+          arch: arm64
       - name: Save synthetic UI renders for review
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: settings-${{ matrix.runner }}
           path: ${{ runner.temp }}/ZenSnapshots/

@@ -72,8 +72,12 @@ class GeneratorTests(unittest.TestCase):
         workflow = (app / ".github/workflows/build.yml").read_text()
         for host in ("macos-15", "macos-26", "xcode-27"):
             self.assertIn(host, workflow)
-        self.assertIn("sw_vers -productVersion", workflow)
-        self.assertIn("ZEN_SNAPSHOT_OUTPUT", workflow)
+        self.assertIn("on: [pull_request, workflow_dispatch]", workflow)
+        self.assertRegex(workflow, r"thezensuite/zen-workflows/app-ci@[a-f0-9]{40}\s")
+        self.assertIn("major: ${{ matrix.major }}", workflow)
+        self.assertIn("arch: arm64", workflow)
+        self.assertIn("ZenSnapshots/", workflow)
+        self.assertNotIn("secrets.", workflow)
         self.assertIn("ZenCompatibility", (app / "Tests/SettingsTests/SettingsTests.swift").read_text())
 
     def test_owner_namespace(self):
