@@ -32,7 +32,8 @@ def create(args):
     name = args.name
     require(re.fullmatch(r"[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)*Zen", name) and len(name) <= 48,
             "Use a short PascalCase task name ending in Zen, such as SnapZen.")
-    require(name not in {"AltTabZen", "BarZen", "CmdVZen", "StarterZen"},
+    require(name.lower() not in {"alttabzen", "barzen", "cmdvzen", "starterzen",
+                                  "switchzen", "clipboardzen", "shelfzen"},
             "Choose a new product name.")
     require(re.fullmatch(r"[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?", args.owner)
             and "--" not in args.owner, "Enter a GitHub owner name.")
@@ -46,7 +47,9 @@ def create(args):
             "Use a reverse-DNS bundle identifier.")
     require(identifier.lower() not in {"io.github.chanjeon-dev.alttabzen", "io.github.chanjeon-dev.barzen",
                                        "dev.chanjeon.cmdvzen", "com.thezensuite.alttabzen",
-                                       "com.thezensuite.barzen", "com.thezensuite.cmdvzen"}, "Do not reuse an existing app identity.")
+                                       "com.thezensuite.barzen", "com.thezensuite.cmdvzen",
+                                       "com.thezensuite.switchzen", "com.thezensuite.clipboardzen",
+                                       "com.thezensuite.shelfzen"}, "Do not reuse an existing app identity.")
     target = (args.output or Path(name)).expanduser().absolute()
     require(not target.exists() and not target.is_symlink(), f"Destination already exists: {target}")
     require(target.parent.is_dir(), "Create the destination's parent directory first.")
