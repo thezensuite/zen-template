@@ -51,3 +51,29 @@ The verification script generates a disposable fourth app, checks its package re
 ## Module-ready apps
 
 Creating SnapZen also generates a SnapZenModule Swift library and a SnapZenCore target. The command-line entry point lives in Sources/Launcher. Keep the feature and session under Sources/App. Register SnapZenModule() in a suite host using the same ZenKit revision. Keep module names unique and leave host services, app termination and updates to the host. See the generated ModuleTests for registration checks.
+
+## Manual delivery for Zen Suite
+
+After verifying the first stable release and its signed appcast.xml, use a clean
+feature branch of a GPL-3.0-only, Apple silicon suite product. Check out the
+[reviewed ShelfZen scripts](https://github.com/thezensuite/shelf-zen/tree/d010da4c219a4af1b3538d4b5677f0ef9985b0d5)
+locally. Use the sibling ShelfZen checkout by default or specify the source.
+
+```sh
+./zen enroll ../SnapZen --source ../ShelfZen
+cd ../SnapZen
+git diff
+python3 -B Tests/test_delivery.py
+python3 -B Tests/test_release.py
+```
+
+The command checks a fixed digest of nine files before copying the GPL delivery
+tools. It preserves the app identity and first release version, replaces the
+stock PR workflow and release instructions, and disables local publication.
+Review new files as well as tracked changes. It rejects custom workflows and
+existing delivery directories. Normal MIT project creation remains offline.
+
+Before merging, protect main, require all three PR checks, restrict the release
+environment to main and separately provision the credentials in ci/README.md.
+Register the app's public metadata with the release controller and site.
+Enrollment never reads private keys, edits GitHub settings, signs or publishes.

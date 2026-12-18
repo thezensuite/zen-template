@@ -107,9 +107,16 @@ def main():
     command.add_argument("--output", type=Path, help="New directory, defaults to the product name")
     command.add_argument("--sparkle-key", action="store_true",
                          help="Resolve packages and create or reuse a local Sparkle key for this new app")
+    delivery = commands.add_parser("enroll", help="Prepare manual delivery after a suite app's first release")
+    delivery.add_argument("app", type=Path, help="Existing GPL suite app checkout")
+    delivery.add_argument("--source", type=Path, help="Reviewed ShelfZen checkout, defaults to a sibling")
     args = parser.parse_args()
     try:
-        create(args)
+        if args.command == "enroll":
+            from suite_delivery import enroll
+            enroll(args.app, args.source)
+        else:
+            create(args)
     except (ValueError, OSError) as error:
         parser.error(str(error))
 
