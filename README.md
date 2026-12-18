@@ -1,6 +1,6 @@
 # Zen Template
 
-Start a native macOS utility with [ZenKit](https://github.com/thezensuite/zen-kit). Generation works offline. Building requires Xcode 15.4 or later and network access for the first Swift package resolution.
+Start a native macOS utility with [ZenKit](https://github.com/thezensuite/zen-kit). Default generation works offline. Building requires Xcode 15.4 or later and network access for the first Swift package resolution.
 
 ```sh
 git clone https://github.com/thezensuite/zen-template.git
@@ -18,8 +18,11 @@ Add the checkout to your PATH to use `zen create SnapZen`. By default this gener
 | `--bundle-id com.example.SnapZen` | Explicit reverse-DNS identity |
 | `--tab Capture` | Name of the first settings tab |
 | `--output /path/to/SnapZen` | New destination directory |
+| `--sparkle-key` | Prepare the first update key for a new product on the signing Mac |
 
-The command creates a local directory. It never installs apps, changes login items, provisions keys or creates repositories. Existing destinations are refused. Check product and repository name availability before publishing.
+The command creates a local directory. It never installs apps, changes login items or creates repositories. Existing destinations are refused. Check product and repository name availability before publishing.
+
+For a new product with a confirmed, unique bundle ID, run `./zen create SnapZen --sparkle-key` on the local signing Mac. This resolves locked packages, checks the Sparkle tool hash and looks up the public key for the exact bundle ID. Only a missing account can trigger key creation. The private key stays in the login Keychain. The project receives the public key and the `updates` capability. Automatic checking and installation stay off until configured. If creation is interrupted, retry with the same ID to reuse the key. Never use this to replace a shipped key or migrate an existing product. Omit the option for fixtures, offline use and CI.
 
 ## Included
 
