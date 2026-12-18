@@ -1,13 +1,18 @@
+import base64
 import hashlib
 import json
 import os
 from pathlib import Path
 import plistlib
 import subprocess
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import sparkle_key
 
 
 class GeneratorTests(unittest.TestCase):
@@ -121,6 +126,65 @@ class GeneratorTests(unittest.TestCase):
         marker.write_text("Preserve this")
         self.invoke("SnapZen", success=False)
         self.assertEqual(marker.read_text(), "Preserve this")
+
+    def test_ci_never_provisions(self):
+        with patch.dict(os.environ, {"CI": "true"}):
+            result = self.invoke("SnapZen", "--sparkle-key", success=False)
+        self.assertIn("local signing Mac", result.stderr)
+        self.assertFalse((self.directory / "SnapZen").exists())
+
+    def test_metadata_after_provisioning(self):
+        self.invoke("SnapZen")
+        root = self.directory / "SnapZen"
+        login = Path.home() / "Library/Keychains/login.keychain-db"
+        value = base64.b64encode(bytes(range(32))).decode()
+        with patch.dict(os.environ, {"CI": "", "GITHUB_ACTIONS": ""}), \
+                patch.object(subprocess, "run", side_effect=[
+                    subprocess.CompletedProcess([], 0, f'    "{login}"', ""),
+                    subprocess.CompletedProcess([], 0)]), \
+                patch.object(sparkle_key, "public_key", return_value=value) as key:
+            sparkle_key.provision(root)
+            self.assertEqual(key.call_args.args[1], "com.thezensuite.SnapZen")
+            with self.assertRaisesRegex(ValueError, "unprovisioned"):
+                sparkle_key.provision(root)
+            key.assert_called_once()
+        info = plistlib.loads((root / "Info.plist").read_bytes())
+        self.assertEqual(info["SUPublicEDKey"], value)
+        self.assertFalse(info["SUEnableAutomaticChecks"])
+        self.assertFalse(info["SUAutomaticallyUpdate"])
+        self.assertEqual(json.loads((root / "ZenApp.json").read_text())["capabilities"], ["login", "updates"])
+
+    def test_sparkle_keychain_boundaries(self):
+        tool = self.directory / "generate_keys"
+        tool.write_bytes(b"fixture")
+        account = "com.thezensuite.SnapZen"
+        command = [str(tool), "--account", account]
+        value = base64.b64encode(bytes(range(32)))
+
+        def result(status, out=b""):
+            return subprocess.CompletedProcess([], status, out, b"")
+
+        found = result(0, value + b"\n")
+        missing = result(1, b"ERROR: No existing signing key found!\n")
+        with patch.object(subprocess, "run") as run:
+            with self.assertRaisesRegex(ValueError, "Unexpected Sparkle"):
+                sparkle_key.public_key(tool, account)
+            run.assert_not_called()
+        with patch.object(sparkle_key, "TOOL_SHA256", hashlib.sha256(tool.read_bytes()).hexdigest()):
+            with patch.object(subprocess, "run", return_value=found) as run:
+                self.assertEqual(sparkle_key.public_key(tool, account), value.decode())
+                run.assert_called_once_with(command + ["-p"], capture_output=True)
+            with patch.object(subprocess, "run", side_effect=[missing, result(44), result(0), found]) as run:
+                self.assertEqual(sparkle_key.public_key(tool, account), value.decode())
+                self.assertEqual([call.args[0] for call in run.call_args_list],
+                                 [command + ["-p"], ["/usr/bin/security", "find-generic-password", "-a", account],
+                                  command, command + ["-p"]])
+            for replies in ([result(1, b"Access denied")], [result(0, b"invalid")],
+                            [missing, result(0)], [missing, result(1)]):
+                with patch.object(subprocess, "run", side_effect=replies) as run:
+                    with self.assertRaises(ValueError):
+                        sparkle_key.public_key(tool, account)
+                    self.assertNotIn(command, [call.args[0] for call in run.call_args_list])
 
     def test_refuses_symlink_destination(self):
         link = self.directory / "SnapZen"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create a macOS menu bar app without contacting GitHub or installing software."""
+"""Create a macOS menu bar app, optionally provisioning its first Sparkle key."""
 
 import argparse
 import hashlib
@@ -81,6 +81,9 @@ def create(args):
         source_hash = hashlib.sha256((STARTER / "Package.swift").read_bytes()).hexdigest()
         output_hash = hashlib.sha256((stage / "Package.swift").read_bytes()).hexdigest()
         lock.write_text(lock.read_text().replace(source_hash, output_hash))
+        if args.sparkle_key:
+            from sparkle_key import provision
+            provision(stage)
         target.mkdir()
         # Both directories are on the same filesystem. Replace only our empty reservation.
         try:
@@ -102,6 +105,8 @@ def main():
     command.add_argument("--bundle-id", help="Override the default reverse-DNS ID")
     command.add_argument("--tab", default="Actions", help="Name of the primary task")
     command.add_argument("--output", type=Path, help="New directory, defaults to the product name")
+    command.add_argument("--sparkle-key", action="store_true",
+                         help="Resolve packages and create or reuse a local Sparkle key for this new app")
     args = parser.parse_args()
     try:
         create(args)
