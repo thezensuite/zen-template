@@ -13,6 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 import sparkle_key
+import suite_delivery as delivery
 
 
 class GeneratorTests(unittest.TestCase):
@@ -84,6 +85,55 @@ class GeneratorTests(unittest.TestCase):
         self.assertIn("ZenSnapshots/", workflow)
         self.assertNotIn("secrets.", workflow)
         self.assertIn("ZenCompatibility", (app / "Tests/SettingsTests/SettingsTests.swift").read_text())
+
+    def test_manual_delivery_rejects_unreviewed_files_and_preserves_identity(self):
+        self.invoke("SnapZen")
+        app = self.directory / "SnapZen"
+        source = self.directory / "ShelfZen"
+        original = (app / delivery.WORKFLOW).read_bytes()
+        with self.assertRaisesRegex(ValueError, "GPL"):
+            delivery.enroll(app, source)
+        (app / "NOTICE").write_text("SPDX-License-Identifier: GPL-3.0-only")
+        license_hash = hashlib.sha256((app / "LICENSE").read_bytes()).hexdigest()
+        with patch.object(delivery, "GPL", license_hash):
+            with self.assertRaisesRegex(ValueError, "first stable"):
+                delivery.enroll(app, source)
+            spec = json.loads((app / "ZenApp.json").read_text())
+            spec.update(symbol="camera", capabilities=["updates"])
+            (app / "ZenApp.json").write_text(json.dumps(spec))
+            plist = app / "Info.plist"
+            info = plistlib.loads(plist.read_bytes())
+            info.update(CFBundleShortVersionString="0.1.0", CFBundleVersion="2",
+                        SUPublicEDKey=base64.b64encode(bytes(range(32))).decode())
+            plist.write_bytes(plistlib.dumps(info))
+            files = {rel: b"fixture" for rel in delivery.FILES}
+            files[delivery.WORKFLOW] = b"thezensuite/shelf-zen ShelfZen"
+            for rel, content in files.items():
+                path = source / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            with self.assertRaisesRegex(ValueError, "Unexpected delivery"):
+                delivery.enroll(app, source)
+            self.assertFalse((app / "ci").exists())
+            self.assertEqual((app / delivery.WORKFLOW).read_bytes(), original)
+            with patch.object(delivery, "PIN", delivery.fingerprint(files)):
+                delivery.enroll(app, source)
+            self.assertEqual((app / delivery.WORKFLOW).read_text(), "thezensuite/snap-zen SnapZen")
+            self.assertTrue(os.access(app / "ci/sign.sh", os.X_OK))
+            self.assertEqual(plistlib.loads(plist.read_bytes()), info)
+            self.assertIn("require(not args.publish", (app / "release.py").read_text())
+            with self.assertRaisesRegex(ValueError, "existing delivery"):
+                delivery.enroll(app, source)
+
+    def test_manual_delivery_refuses_custom_ci(self):
+        self.invoke("SnapZen")
+        app = self.directory / "SnapZen"
+        workflow = app / delivery.WORKFLOW
+        workflow.write_text("custom")
+        with self.assertRaisesRegex(ValueError, "Custom workflow"):
+            delivery.enroll(app, None)
+        self.assertEqual(workflow.read_text(), "custom")
+        self.assertFalse((app / "ci").exists())
 
     def test_owner_namespace(self):
         for owner, prefix in [("TheZenSuite", "com.thezensuite"), ("Other-Org", "io.github.other-org")]:
