@@ -193,11 +193,12 @@ class GeneratorTests(unittest.TestCase):
         self.assertTrue(link.is_symlink())
 
     def test_invalid_inputs_leave_no_files(self):
-        for args in [("Zen",), ("../HiZen",), ("snapZen",), ("CmdVZen",),
+        for args in [("Zen",), ("../HiZen",), ("snapZen",), ("CmdVZen",), ("SwitchZen",), ("AltTabZen",),
                      ("SnapZen", "--tab", "General"), ("SnapZen", "--tab", "System"),
                      ("SnapZen", "--owner", "owner/repo"), ("SnapZen", "--bundle-id", "dev.chanjeon.CmdVZen"),
                      ("SnapZen", "--bundle-id", "com.thezensuite.CmdVZen"),
                      ("SnapZen", "--bundle-id", "com.thezensuite.altTabZen"),
+                     ("SnapZen", "--bundle-id", "com.thezensuite.SwitchZen"),
                      ("SnapZen", "--bundle-id", "com.thezensuite.BarZen")]:
             with self.subTest(args=args):
                 self.invoke(*args, success=False)
