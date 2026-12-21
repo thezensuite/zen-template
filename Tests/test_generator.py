@@ -108,6 +108,7 @@ class GeneratorTests(unittest.TestCase):
             plist.write_bytes(plistlib.dumps(info))
             files = {rel: b"fixture" for rel in delivery.FILES}
             files[delivery.WORKFLOW] = b"thezensuite/shelf-zen ShelfZen"
+            files[delivery.AUTOMATION] = b"thezensuite/shelf-zen"
             for rel, content in files.items():
                 path = source / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -119,10 +120,11 @@ class GeneratorTests(unittest.TestCase):
             with patch.object(delivery, "PIN", delivery.fingerprint(files)):
                 delivery.enroll(app, source)
             self.assertEqual((app / delivery.WORKFLOW).read_text(), "thezensuite/snap-zen SnapZen")
+            self.assertEqual((app / delivery.AUTOMATION).read_text(), "thezensuite/snap-zen")
             self.assertTrue(os.access(app / "ci/sign.sh", os.X_OK))
             self.assertEqual(plistlib.loads(plist.read_bytes()), info)
             self.assertIn("require(not args.publish", (app / "release.py").read_text())
-            with self.assertRaisesRegex(ValueError, "existing delivery"):
+            with self.assertRaisesRegex(ValueError, "existing automation"):
                 delivery.enroll(app, source)
 
     def test_manual_delivery_refuses_custom_ci(self):
