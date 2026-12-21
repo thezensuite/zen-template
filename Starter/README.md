@@ -41,6 +41,9 @@ Keep [ZenApp.json](ZenApp.json), `Info.plist` and the task tabs aligned. Follow 
 
 Publication requires a clean checkout, GitHub CLI access, a matching signing key and an Apple silicon Mac. Sparkle signatures and Apple notarization are separate.
 
+After the first stable release of a GPL Zen Suite product, use ZenTemplate's
+`zen enroll` command on a feature branch to prepare manual signing and publication.
+
 ## Standalone app and library
 
 The StarterZen executable and an embedding host use the same StarterZenModule library product.

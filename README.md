@@ -51,3 +51,35 @@ The verification script generates a disposable fourth app, checks its package re
 ## Module-ready apps
 
 Creating SnapZen also generates a SnapZenModule Swift library and a SnapZenCore target. The command-line entry point lives in Sources/Launcher. Keep the feature and session under Sources/App. Register SnapZenModule() in a suite host using the same ZenKit revision. Keep module names unique and leave host services, app termination and updates to the host. See the generated ModuleTests for registration checks.
+
+## Manual delivery for Zen Suite
+
+After verifying the first stable release and its signed appcast.xml, use a clean
+feature branch of a GPL-3.0-only, Apple silicon suite product. Check out the
+[reviewed ShelfZen scripts](https://github.com/thezensuite/shelf-zen/tree/990e78a08ff526f7702b2d5295f573909ae21d09)
+locally. Use the sibling ShelfZen checkout by default or specify the source.
+
+```sh
+./zen enroll ../SnapZen --source ../ShelfZen
+cd ../SnapZen
+git diff
+python3 -B Tests/test_delivery.py
+python3 -B Tests/test_release.py
+```
+
+The command checks a fixed digest of nine files before copying the GPL delivery
+tools. It preserves the app identity and first release version, replaces the
+stock PR workflow and release instructions, and disables local publication.
+Review new files as well as tracked changes. It rejects custom workflows and
+existing delivery directories. Normal MIT project creation remains offline.
+
+Before merging, protect main, require all three PR checks, restrict the release
+environment to main and separately provision the credentials in ci/README.md.
+Review the new numeric repository ID and standalone product name in the shared
+Apple signer before pinning that revision in the reusable release workflow.
+Authorize the existing organization envelope for the selected product and keep
+both its unlock key and the independent Sparkle private key in the protected
+release environment. Register public metadata with the controller and site.
+Rehearse without publishing, checking the exact commit, both tickets, signed
+feed and disk image. Require separate approval before promoting those bytes.
+Enrollment never reads private keys, edits GitHub settings, signs or publishes.
