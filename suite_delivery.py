@@ -7,10 +7,11 @@ import plistlib
 import re
 
 WORKFLOW = ".github/workflows/build.yml"
-FILES = (WORKFLOW, "Tests/test_delivery.py", "ci/README.md", "ci/delivery.py",
+AUTOMATION = ".github/workflows/automation.yml"
+FILES = (WORKFLOW, AUTOMATION, "Tests/test_delivery.py", "ci/README.md", "ci/delivery.py",
          "ci/reuse.py", "ci/feed.sh", "ci/sign.sh", "ci/notarize.sh", "ci/verify.swift")
 # Hash the allowlist, not a moving branch or unrelated app sources.
-PIN = "d7fe4339b4d6ba0c2cfc1709994f94bb8c0d8f8e379cedb1b474203ced8a487c"
+PIN = "7989a46e4724147e70ad9811d4b25cddcc342b1703ee28032f47387f64319f7f"
 GPL = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
 STARTER = Path(__file__).resolve().parent / "Starter"
 
@@ -33,6 +34,7 @@ def enroll(root, source):
     for rel in (*FILES, "release.py", "README.md", "Info.plist", "ZenApp.json", "NOTICE", "LICENSE"):
         target = root / rel
         require(target.resolve() == target and not target.is_symlink(), f"Unexpected link: {rel}")
+    require(not (root / AUTOMATION).exists(), "Review existing automation before enrollment.")
     require(not (root / "ci").exists() and not (root / "Tests/test_delivery.py").exists(),
             "Review existing delivery files before enrollment.")
     require((root / WORKFLOW).read_bytes() == (STARTER / WORKFLOW).read_bytes(),
@@ -76,8 +78,9 @@ def enroll(root, source):
             "Preserve custom release instructions manually.")
     files = {rel: (source / rel).read_bytes() for rel in FILES}
     require(fingerprint(files) == PIN, "Unexpected delivery files. Check the reviewed ShelfZen revision.")
-    workflow = files[WORKFLOW].decode().replace("thezensuite/shelf-zen", repo).replace("ShelfZen", name)
-    files[WORKFLOW] = workflow.encode()
+    for path in (WORKFLOW, AUTOMATION):
+        text = files[path].decode().replace("thezensuite/shelf-zen", repo).replace("ShelfZen", name)
+        files[path] = text.encode()
     # Write the workflow last. No Git, network, signing identity or keychain access.
     (root / "ci").mkdir()
     for rel in FILES[1:]:
@@ -88,7 +91,7 @@ def enroll(root, source):
             target.chmod(0o755)
     guard = '    require(not args.publish, "Use the manual release workflow. See ci/README.md.")'
     (root / "release.py").write_text(release.replace(marker, marker + "\n" + guard))
-    instructions = "\nSee [manual delivery](ci/README.md). A merge never publishes a release.\n\n"
+    instructions = "\nSee [verified delivery](ci/README.md). Product merges request signed rehearsals. Publication requires approval.\n\n"
     (root / "README.md").write_text(readme.replace(start + existing + end, start + instructions + end))
     (root / WORKFLOW).write_bytes(files[WORKFLOW])
     print(f"Prepared manual delivery for {repo}. Review the diff and run Tests/test_delivery.py.")
