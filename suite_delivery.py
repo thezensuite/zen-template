@@ -10,7 +10,7 @@ WORKFLOW = ".github/workflows/build.yml"
 FILES = (WORKFLOW, "Tests/test_delivery.py", "ci/README.md", "ci/delivery.py",
          "ci/reuse.py", "ci/feed.sh", "ci/sign.sh", "ci/notarize.sh", "ci/verify.swift")
 # Hash the allowlist, not a moving branch or unrelated app sources.
-PIN = "101b1b3b65ad32520595495065f9ed010f3d214014cf56fcd08c8f88bcda139e"
+PIN = "d7fe4339b4d6ba0c2cfc1709994f94bb8c0d8f8e379cedb1b474203ced8a487c"
 GPL = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
 STARTER = Path(__file__).resolve().parent / "Starter"
 

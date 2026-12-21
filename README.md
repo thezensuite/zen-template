@@ -56,7 +56,7 @@ Creating SnapZen also generates a SnapZenModule Swift library and a SnapZenCore 
 
 After verifying the first stable release and its signed appcast.xml, use a clean
 feature branch of a GPL-3.0-only, Apple silicon suite product. Check out the
-[reviewed ShelfZen scripts](https://github.com/thezensuite/shelf-zen/tree/d010da4c219a4af1b3538d4b5677f0ef9985b0d5)
+[reviewed ShelfZen scripts](https://github.com/thezensuite/shelf-zen/tree/990e78a08ff526f7702b2d5295f573909ae21d09)
 locally. Use the sibling ShelfZen checkout by default or specify the source.
 
 ```sh
@@ -75,5 +75,11 @@ existing delivery directories. Normal MIT project creation remains offline.
 
 Before merging, protect main, require all three PR checks, restrict the release
 environment to main and separately provision the credentials in ci/README.md.
-Register the app's public metadata with the release controller and site.
+Review the new numeric repository ID and standalone product name in the shared
+Apple signer before pinning that revision in the reusable release workflow.
+Authorize the existing organization envelope for the selected product and keep
+both its unlock key and the independent Sparkle private key in the protected
+release environment. Register public metadata with the controller and site.
+Rehearse without publishing, checking the exact commit, both tickets, signed
+feed and disk image. Require separate approval before promoting those bytes.
 Enrollment never reads private keys, edits GitHub settings, signs or publishes.
