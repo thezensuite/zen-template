@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 export LC_ALL=C
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
-name="StarterZen-$version-arm64.dmg"
+name="StarterZen-$version.dmg"
 test "$(uname -m)" = arm64
 (cd dist && shasum -a 256 -c "$name.sha256")
 tools=$(dirname "$(find .build/artifacts -name generate_appcast -type f -print -quit)")

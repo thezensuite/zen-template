@@ -8,10 +8,13 @@ import re
 
 WORKFLOW = ".github/workflows/build.yml"
 AUTOMATION = ".github/workflows/automation.yml"
-FILES = (WORKFLOW, AUTOMATION, "Tests/test_delivery.py", "ci/README.md", "ci/delivery.py",
-         "ci/reuse.py", "ci/feed.sh", "ci/sign.sh", "ci/notarize.sh", "ci/verify.swift")
+PLUGIN = ".github/workflows/plugin.yml"
+REGISTRY = ".github/workflows/registry.yml"
+WORKFLOWS = (WORKFLOW, AUTOMATION, PLUGIN, REGISTRY)
+FILES = (*WORKFLOWS, "ci/paired.py", "ci/plugin_parallel.py", "ci/sign-plugin.sh", "Tests/test_delivery.py",
+         "ci/README.md", "ci/delivery.py", "ci/reuse.py", "ci/feed.sh", "ci/sign.sh", "ci/notarize.sh", "ci/verify.swift")
 # Hash the allowlist, not a moving branch or unrelated app sources.
-PIN = "7989a46e4724147e70ad9811d4b25cddcc342b1703ee28032f47387f64319f7f"
+PIN = "5efc7f7caa97fbf8f474e6fc79efc290a96145c8ae2a5d8b13e0bceae72753f4"
 GPL = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
 STARTER = Path(__file__).resolve().parent / "Starter"
 
@@ -28,13 +31,14 @@ def fingerprint(files):
     return digest.hexdigest()
 
 
-def enroll(root, source):
+def enroll(root, source, *, sdk=None, workflows=None):
     root = root.expanduser().resolve(strict=True)
     source = source.expanduser().resolve() if source else root.parent / "ShelfZen"
     for rel in (*FILES, "release.py", "README.md", "Info.plist", "ZenApp.json", "NOTICE", "LICENSE"):
         target = root / rel
         require(target.resolve() == target and not target.is_symlink(), f"Unexpected link: {rel}")
-    require(not (root / AUTOMATION).exists(), "Review existing automation before enrollment.")
+    require(not any((root / path).exists() for path in WORKFLOWS[1:]),
+            "Review existing automation before enrollment.")
     require(not (root / "ci").exists() and not (root / "Tests/test_delivery.py").exists(),
             "Review existing delivery files before enrollment.")
     require((root / WORKFLOW).read_bytes() == (STARTER / WORKFLOW).read_bytes(),
@@ -45,7 +49,8 @@ def enroll(root, source):
     require(re.fullmatch(r"[A-Z][a-z0-9]+(?:[A-Z][a-z0-9]*)*Zen", name), "Invalid product name")
     slug = re.sub(r"(?<!^)(?=[A-Z])", "-", name).lower()
     repo = "thezensuite/" + slug
-    require(spec.get("repository") == repo and spec.get("bundleID") == info.get("CFBundleIdentifier")
+    require(spec.get("repository") == repo and spec.get("module") == name + "Module"
+            and spec.get("bundleID") == info.get("CFBundleIdentifier")
             == "com.thezensuite." + name and info.get("CFBundleName") == name
             and info.get("SUFeedURL") == f"https://github.com/{repo}/releases/latest/download/appcast.xml",
             "Expected a standard Zen Suite app with one original feed.")
@@ -62,7 +67,7 @@ def enroll(root, source):
             "Verify the first stable release, product icon and signed feed before enrollment.")
     release = (root / "release.py").read_text()
     marker = "    args = parser.parse_args()"
-    require(release.count(marker) == 1 and "UNIVERSAL = False" in release
+    require(release.count(marker) == 1 and "UNIVERSAL = True" in release
             and f'REPO = "{repo}"' in release and f'APP = "{name}"' in release,
             "Review the app's release script and architecture.")
     readme = (root / "README.md").read_text()
@@ -78,9 +83,19 @@ def enroll(root, source):
             "Preserve custom release instructions manually.")
     files = {rel: (source / rel).read_bytes() for rel in FILES}
     require(fingerprint(files) == PIN, "Unexpected delivery files. Check the reviewed ShelfZen revision.")
-    for path in (WORKFLOW, AUTOMATION):
-        text = files[path].decode().replace("thezensuite/shelf-zen", repo).replace("ShelfZen", name)
+    # A new product needs a host catalog entry and a reviewed signer allowlist.
+    # Never silently enroll it against ShelfZen's product-specific revisions.
+    for label, revision in (("SDK", sdk), ("workflows", workflows)):
+        require(re.fullmatch("[0-9a-f]{40}", revision or ""), f"Supply the reviewed {label} commit SHA.")
+    for path in WORKFLOWS:
+        text = files[path].decode().replace("shelf-zen", slug).replace("ShelfZen", name)
+        text = re.sub(r"(thezensuite/zen-workflows/[^@\s]+@)[0-9a-f]{40}", r"\g<1>" + workflows, text)
+        text = re.sub(r"(repository: thezensuite/zen-suite\s+ref: )[0-9a-f]{40}", r"\g<1>" + sdk, text)
         files[path] = text.encode()
+    worker = files["ci/paired.py"].decode()
+    worker, count = re.subn(r'^SDK = "[0-9a-f]{40}"$', f'SDK = "{sdk}"', worker, flags=re.MULTILINE)
+    require(count == 1, "Expected one pinned plugin SDK.")
+    files["ci/paired.py"] = worker.encode()
     # Write the workflow last. No Git, network, signing identity or keychain access.
     (root / "ci").mkdir()
     for rel in FILES[1:]:
@@ -94,4 +109,4 @@ def enroll(root, source):
     instructions = "\nSee [verified delivery](ci/README.md). Product merges request signed rehearsals. Publication requires approval.\n\n"
     (root / "README.md").write_text(readme.replace(start + existing + end, start + instructions + end))
     (root / WORKFLOW).write_bytes(files[WORKFLOW])
-    print(f"Prepared manual delivery for {repo}. Review the diff and run Tests/test_delivery.py.")
+    print(f"Prepared paired delivery for {repo}. Review the diff and run Tests/test_delivery.py.")

@@ -76,12 +76,15 @@ class GeneratorTests(unittest.TestCase):
         app = self.directory / "SnapZen"
         self.assertIn('name: "ZenCompatibility"', (app / "Package.swift").read_text())
         workflow = (app / ".github/workflows/build.yml").read_text()
-        for host in ("macos-15", "macos-26", "xcode-27"):
+        for host in ("macos-15", "macos-26", "xcode-27", "macos-15-intel", "macos-26-intel"):
             self.assertIn(host, workflow)
         self.assertIn("on: [pull_request, workflow_dispatch]", workflow)
         self.assertRegex(workflow, r"thezensuite/zen-workflows/app-ci@[a-f0-9]{40}\s")
         self.assertIn("major: ${{ matrix.major }}", workflow)
-        self.assertIn("arch: arm64", workflow)
+        self.assertIn("endsWith(matrix.runner, '-intel') && 'x86_64' || 'arm64'", workflow)
+        self.assertIn("UNIVERSAL = True", (app / "release.py").read_text())
+        self.assertIn("lipo -create", (app / "build.sh").read_text())
+        self.assertIn('SnapZen-$version.dmg', (app / "sign-release.sh").read_text())
         self.assertIn("ZenSnapshots/", workflow)
         self.assertNotIn("secrets.", workflow)
         self.assertIn("ZenCompatibility", (app / "Tests/SettingsTests/SettingsTests.swift").read_text())
@@ -109,6 +112,10 @@ class GeneratorTests(unittest.TestCase):
             files = {rel: b"fixture" for rel in delivery.FILES}
             files[delivery.WORKFLOW] = b"thezensuite/shelf-zen ShelfZen"
             files[delivery.AUTOMATION] = b"thezensuite/shelf-zen"
+            files[delivery.REGISTRY] = b"/shelf-zen/ ShelfZen"
+            files[delivery.PLUGIN] = (b"repository: thezensuite/zen-suite\n  ref: " + b"c" * 40 +
+                                      b"\nuses: thezensuite/zen-workflows/apple@" + b"d" * 40)
+            files["ci/paired.py"] = b'SDK = "' + b"c" * 40 + b'"'
             for rel, content in files.items():
                 path = source / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
@@ -118,7 +125,16 @@ class GeneratorTests(unittest.TestCase):
             self.assertFalse((app / "ci").exists())
             self.assertEqual((app / delivery.WORKFLOW).read_bytes(), original)
             with patch.object(delivery, "PIN", delivery.fingerprint(files)):
-                delivery.enroll(app, source)
+                with self.assertRaisesRegex(ValueError, "SDK commit"):
+                    delivery.enroll(app, source, sdk="main", workflows="e" * 40)
+                with self.assertRaisesRegex(ValueError, "workflows commit"):
+                    delivery.enroll(app, source, sdk="a" * 40, workflows="latest")
+                self.assertFalse((app / "ci").exists())
+                delivery.enroll(app, source, sdk="a" * 40, workflows="e" * 40)
+            self.assertIn("ref: " + "a" * 40, (app / delivery.PLUGIN).read_text())
+            self.assertIn("apple@" + "e" * 40, (app / delivery.PLUGIN).read_text())
+            self.assertIn("a" * 40, (app / "ci/paired.py").read_text())
+            self.assertEqual((app / delivery.REGISTRY).read_text(), "/snap-zen/ SnapZen")
             self.assertEqual((app / delivery.WORKFLOW).read_text(), "thezensuite/snap-zen SnapZen")
             self.assertEqual((app / delivery.AUTOMATION).read_text(), "thezensuite/snap-zen")
             self.assertTrue(os.access(app / "ci/sign.sh", os.X_OK))

@@ -42,7 +42,7 @@ Keep [ZenApp.json](ZenApp.json), `Info.plist` and the task tabs aligned. Follow 
 Publication requires a clean checkout, GitHub CLI access, a matching signing key and an Apple silicon Mac. Sparkle signatures and Apple notarization are separate.
 
 After the first stable release of a GPL Zen Suite product, use ZenTemplate's
-`zen enroll` command on a feature branch to prepare manual signing and publication.
+`zen enroll` command on a feature branch to prepare paired app and plugin delivery. The universal disk image supports Apple silicon and Intel. Protect all five checks before enabling signed rehearsals.
 
 ## Standalone app and library
 

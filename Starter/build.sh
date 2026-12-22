@@ -8,8 +8,20 @@ trap 'rm -rf "$stage"' EXIT
 app="$stage/image/$name.app"
 mkdir -p "$app/Contents/"{MacOS,Resources} "$stage/AppIcon.iconset" dist
 cp Info.plist "$app/Contents"
-swift build -c release
-cp "$(swift build -c release --show-bin-path)/$name" "$app/Contents/MacOS/$name"
+exe="$app/Contents/MacOS/$name"
+for arch in arm64 x86_64; do
+    swift build -c release --arch "$arch"
+    bin=$(swift build -c release --arch "$arch" --show-bin-path)
+    cp "$bin/$name" "$stage/$arch"
+done
+lipo -create "$stage/arm64" "$stage/x86_64" -output "$exe"
+for arch in arm64 x86_64; do
+    lipo "$exe" -verify_arch "$arch"
+done
+res="$app/Contents/Resources"
+install -m 0644 LICENSE "$res/LICENSE.txt"
+if [[ -f NOTICE ]]; then install -m 0644 NOTICE "$res/NOTICE.txt"; fi
+cat .build/checkouts/zen-kit/LICENSE > "$res/ZenKit-LICENSE.txt"
 sparkle=$(find .build/artifacts -type d -name Sparkle.xcframework -print -quit)
 test -n "$sparkle"
 mkdir -p "$app/Contents/Frameworks"
@@ -23,10 +35,10 @@ done
 iconutil -c icns "$stage/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 xattr -cr "$app"
 codesign --force --sign "${SIGN_IDENTITY:--}" "$app"
-codesign --verify --deep --strict "$app"
+codesign --verify --deep --all-architectures --strict "$app"
 ln -s /Applications "$stage/image/Applications"
 version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
-name="StarterZen-$version-$(uname -m).dmg"
+name="StarterZen-$version.dmg"
 hdiutil create -quiet -volname StarterZen -srcfolder "$stage/image" -format UDZO "$stage/$name"
 hdiutil verify -quiet "$stage/$name"
 mv "$stage/$name" dist/
