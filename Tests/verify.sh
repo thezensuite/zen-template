@@ -18,7 +18,9 @@ swift test -c release -j 2
 ./build.sh
 app=dist/SnapZen.app
 codesign --verify --deep --all-architectures --strict "$app"
-lipo "$app/Contents/MacOS/SnapZen" -verify_arch arm64 x86_64
+for arch in arm64 x86_64; do
+    lipo "$app/Contents/MacOS/SnapZen" -verify_arch "$arch"
+done
 cmp LICENSE "$app/Contents/Resources/LICENSE.txt"
 cmp .build/checkouts/zen-kit/LICENSE "$app/Contents/Resources/ZenKit-LICENSE.txt"
 test -f dist/SnapZen-0.0.0.dmg

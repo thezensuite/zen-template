@@ -15,7 +15,9 @@ for arch in arm64 x86_64; do
     cp "$bin/$name" "$stage/$arch"
 done
 lipo -create "$stage/arm64" "$stage/x86_64" -output "$exe"
-lipo "$exe" -verify_arch arm64 x86_64
+for arch in arm64 x86_64; do
+    lipo "$exe" -verify_arch "$arch"
+done
 res="$app/Contents/Resources"
 install -m 0644 LICENSE "$res/LICENSE.txt"
 if [[ -f NOTICE ]]; then install -m 0644 NOTICE "$res/NOTICE.txt"; fi
