@@ -108,14 +108,16 @@ def main():
     command.add_argument("--output", type=Path, help="New directory, defaults to the product name")
     command.add_argument("--sparkle-key", action="store_true",
                          help="Resolve packages and create or reuse a local Sparkle key for this new app")
-    delivery = commands.add_parser("enroll", help="Prepare manual delivery after a suite app's first release")
+    delivery = commands.add_parser("enroll", help="Prepare paired delivery after a suite app's first release")
     delivery.add_argument("app", type=Path, help="Existing GPL suite app checkout")
     delivery.add_argument("--source", type=Path, help="Reviewed ShelfZen checkout, defaults to a sibling")
+    delivery.add_argument("--sdk", required=True, help="Reviewed zen-suite main SHA registering this module")
+    delivery.add_argument("--workflows", required=True, help="Reviewed zen-workflows main SHA supporting this repository")
     args = parser.parse_args()
     try:
         if args.command == "enroll":
             from suite_delivery import enroll
-            enroll(args.app, args.source)
+            enroll(args.app, args.source, sdk=args.sdk, workflows=args.workflows)
         else:
             create(args)
     except (ValueError, OSError) as error:

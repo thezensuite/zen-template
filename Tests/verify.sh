@@ -17,7 +17,11 @@ swift test -j 2
 swift test -c release -j 2
 ./build.sh
 app=dist/SnapZen.app
-codesign --verify --deep --strict "$app"
+codesign --verify --deep --all-architectures --strict "$app"
+lipo "$app/Contents/MacOS/SnapZen" -verify_arch arm64 x86_64
+cmp LICENSE "$app/Contents/Resources/LICENSE.txt"
+cmp .build/checkouts/zen-kit/LICENSE "$app/Contents/Resources/ZenKit-LICENSE.txt"
+test -f dist/SnapZen-0.0.0.dmg
 test -f "$app/Contents/Resources/AppIcon.icns"
 test -f "$app/Contents/Resources/MenuBarTemplate@2x.png"
 test -x "$app/Contents/Frameworks/Sparkle.framework/Sparkle"

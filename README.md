@@ -29,7 +29,7 @@ For a new product with a confirmed, unique bundle ID, run `./zen create SnapZen 
 - An AppKit menu bar coordinator, SwiftUI panel, task-first settings, System, shared footer and keyboard commands.
 - A counter with observable state, a pure model and screen placement logic to replace with your own feature.
 - A vector recipe, a 1024 px app icon and menu bar template images. Create a distinct mark before releasing.
-- A pinned package, unit tests, offscreen reference images, an English E2E guide and a macOS 15, 26 and 27 CI matrix.
+- A pinned package, unit tests, offscreen reference images, an English E2E guide and a five-job CI matrix covering Apple silicon on macOS 15, 26 and 27 and Intel on 15 and 26.
 - ZenCompatibility with injected OS policy tests and per-major snapshot directories.
 - A local build, signing and release path. Updates remain disabled until the app has its own Sparkle key. See the [generated release instructions](Starter/README.md).
 
@@ -44,7 +44,7 @@ python3 -B Tests/test_generator.py
 ./Tests/verify.sh
 ```
 
-The verification script generates a disposable fourth app, checks its package resolution, runs unit and visual tests and verifies an ad hoc signed DMG. Pass `--smoke` on an isolated graphical runner to also open its panel and settings. This changes desktop focus.
+The verification script generates a disposable universal app, checks its package resolution, runs unit and visual tests and verifies an ad hoc signed DMG. Pass `--smoke` on an isolated graphical runner to also open its panel and settings. This changes desktop focus.
 
 [MIT license](LICENSE).
 
@@ -52,37 +52,60 @@ The verification script generates a disposable fourth app, checks its package re
 
 Creating SnapZen also generates a SnapZenModule Swift library and a SnapZenCore target. The command-line entry point lives in Sources/Launcher. Keep the feature and session under Sources/App. Register SnapZenModule() in a suite host using the same ZenKit revision. Keep module names unique and leave host services, app termination and updates to the host. See the generated ModuleTests for registration checks.
 
-## Manual delivery for Zen Suite
+## Four-Mac delivery for Zen Suite
 
-After verifying the first stable release and its signed appcast.xml, use a clean
-feature branch of a GPL-3.0-only, Apple silicon suite product. Check out the
-[reviewed ShelfZen scripts](https://github.com/thezensuite/shelf-zen/tree/af1ff9d8b05e3ff4c799b4c2e2671703e9d842f8)
-locally. Use the sibling ShelfZen checkout by default or specify the source.
+Generated apps ship a universal executable and one unsuffixed DMG. The starter
+builds offline after dependency resolution. It uses a single signed appcast.
+Product creation and enrollment are separate. Keep the generated MIT starter
+free of release credentials and GPL delivery code until product enrollment.
+
+Before enrollment, verify the initial stable GPL-3.0-only release, signed
+appcast.xml, app identity, public update key, license and NOTICE. Keep the
+original feed and build baseline. Prepare two reviewed protected main revisions.
+
+- In zen-suite, register the repository, module and core target in the SDK,
+  include host resources and exercise the plugin loader. Use this commit for
+  `ZEN_SDK_SHA`.
+- In zen-workflows, register the numeric repository ID, product and slug for
+  automation, standalone signing and plugin backfill. Pin the reviewed Apple
+  action in the reusable release workflow and verify the signing policy.
+  Use the resulting commit for `ZEN_WORKFLOWS_SHA`.
+
+On a clean product feature branch, use the [reviewed ShelfZen source](https://github.com/thezensuite/shelf-zen/tree/7cb581186963bb41c5654191be5a29a69a541f8f).
+Supply both full 40-character commit IDs. Enrollment checks their format
+offline. Verify their ancestry, CI results and product registration before use.
 
 ```sh
-./zen enroll ../SnapZen --source ../ShelfZen
+./zen enroll ../SnapZen --source ../ShelfZen \
+  --sdk "$ZEN_SDK_SHA" --workflows "$ZEN_WORKFLOWS_SHA"
 cd ../SnapZen
+git status --short
 git diff
 python3 -B Tests/test_delivery.py
 python3 -B Tests/test_release.py
 ```
 
-The command checks a fixed digest of ten files before copying the GPL delivery
-tools. It preserves the app identity and first release version, replaces the
-stock PR workflow and release instructions, and disables local publication.
-Review new files as well as tracked changes. It rejects custom workflows and
-existing delivery directories. Normal MIT project creation remains offline.
+The command authenticates 15 reviewed files by SHA-256 before copying them,
+sets the app identity and pins across the four workflows and plugin worker,
+and disables local publication. It rejects existing delivery files and custom
+starter workflows. Review all added files. For an older single-architecture
+project, migrate the build, feed and test matrix before enrollment.
 
-Before merging, protect main, require all three PR checks, restrict the release
-environment to main and separately provision the credentials in ci/README.md.
-Product pushes on protected main request a patch rehearsal. Publication
-requires the successful run ID and an explicit publish operation. Add the
-reviewed repository ID to the shared automation action and pin its new SHA
-in automation.yml before enabling the caller. Review the new numeric repository ID and standalone product name in the shared
-Apple signer before pinning that revision in the reusable release workflow.
-Authorize the existing organization envelope for the selected product and keep
-both its unlock key and the independent Sparkle private key in the protected
-release environment. Register public metadata with the controller and site.
-Rehearse without publishing, checking the exact commit, both tickets, signed
-feed and disk image. Require separate approval before promoting those bytes.
-Enrollment never reads private keys, edits GitHub settings, signs or publishes.
+Protect main and require all five generated PR checks. Restrict the release
+environment to main. Separately provision the selected-repository Apple
+envelope, its release unlock key and the product's own Sparkle key. Register
+public metadata with the controller and website. Enrollment never edits
+GitHub settings, accesses private credentials, signs or publishes.
+
+With fresh matching PR evidence, the first Mac builds the app and plugin in
+parallel from the same commit and version. The second signs and notarizes
+both in the release environment. Separate Apple silicon and Intel Macs load
+the exact signed plugin. Without matching evidence the test matrix runs again.
+A plugin failure leaves standalone delivery available. Inspect partial runs
+and Apple submissions before manual recovery.
+
+Product changes on protected main request a patch rehearsal. Approve publication
+separately and promote the verified artifact by run ID. The plugin workflow
+checks the public tag and attaches only the matching verified bytes. The
+registry notification follows successful attachment. See the generated
+`ci/README.md` for recovery and backfill.

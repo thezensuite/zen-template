@@ -32,6 +32,17 @@ jobs:
             test -d "Starter/Tests/References/macos-${{ matrix.major }}"
           fi
       - run: python3 -B Tests/test_generator.py
+      - name: Check out reviewed enrollment files
+        if: matrix.runner == 'macos-15'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          repository: thezensuite/shelf-zen
+          ref: 7cb581186963bb41c5654191be5a29a69a541f8f
+          path: enrollment-source
+          persist-credentials: false
+      - name: Test four-Mac enrollment with a synthetic app
+        if: matrix.runner == 'macos-15'
+        run: python3 -B Tests/check_enrollment.py enrollment-source
       - run: ./Tests/verify.sh --smoke
       - name: Save synthetic UI renders for review
         if: always()

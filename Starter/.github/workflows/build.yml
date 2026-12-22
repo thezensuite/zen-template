@@ -13,6 +13,8 @@ jobs:
         include:
           - { runner: macos-15, major: 15 }
           - { runner: macos-26, major: 26 }
+          - { runner: macos-15-intel, major: 15 }
+          - { runner: macos-26-intel, major: 26 }
           - { runner: xcode-27, major: 27 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
@@ -20,10 +22,10 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - uses: thezensuite/zen-workflows/app-ci@da539bb3c691c5a3d97a8d8955cdb406bb9cd299
+      - uses: thezensuite/zen-workflows/app-ci@0553b75bafef0f6b49a086d5069a8d699b01dd2a
         with:
           major: ${{ matrix.major }}
-          arch: arm64
+          arch: ${{ endsWith(matrix.runner, '-intel') && 'x86_64' || 'arm64' }}
       - name: Save synthetic UI renders for review
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
