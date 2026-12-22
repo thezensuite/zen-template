@@ -71,7 +71,7 @@ original feed and build baseline. Prepare two reviewed protected main revisions.
   action in the reusable release workflow and verify the signing policy.
   Use the resulting commit for `ZEN_WORKFLOWS_SHA`.
 
-On a clean product feature branch, use the [reviewed ShelfZen source](https://github.com/thezensuite/shelf-zen/tree/7cb581186963bb41c5654191be5a29a69a541f8f).
+On a clean product feature branch, use the [reviewed ShelfZen source](https://github.com/thezensuite/shelf-zen/tree/9215bc4326594ef3a80ccab77f0d9f0ac025a8e0).
 Supply both full 40-character commit IDs. Enrollment checks their format
 offline. Verify their ancestry, CI results and product registration before use.
 

@@ -14,7 +14,7 @@ WORKFLOWS = (WORKFLOW, AUTOMATION, PLUGIN, REGISTRY)
 FILES = (*WORKFLOWS, "ci/paired.py", "ci/plugin_parallel.py", "ci/sign-plugin.sh", "Tests/test_delivery.py",
          "ci/README.md", "ci/delivery.py", "ci/reuse.py", "ci/feed.sh", "ci/sign.sh", "ci/notarize.sh", "ci/verify.swift")
 # Hash the allowlist, not a moving branch or unrelated app sources.
-PIN = "24dafd1609b8fe3f36c1b661b46b16c99cbfe7ec0edb79105e6e958fa44dee72"
+PIN = "5efc7f7caa97fbf8f474e6fc79efc290a96145c8ae2a5d8b13e0bceae72753f4"
 GPL = "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
 STARTER = Path(__file__).resolve().parent / "Starter"
 

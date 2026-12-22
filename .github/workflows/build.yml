@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           repository: thezensuite/shelf-zen
-          ref: 7cb581186963bb41c5654191be5a29a69a541f8f
+          ref: 9215bc4326594ef3a80ccab77f0d9f0ac025a8e0
           path: enrollment-source
           persist-credentials: false
       - name: Test four-Mac enrollment with a synthetic app
